@@ -31,14 +31,54 @@ import {
   SeabedNecropolis
 } from './UnderwaterArchitecture';
 
+function LandingOrbitCarrier({
+  center,
+  paused,
+  children
+}: {
+  center: [number, number, number];
+  paused: boolean;
+  children: React.ReactNode;
+}) {
+  const tokens = useSceneTheme();
+  const carrierRef = useRef<THREE.Group>(null);
+  const speedRef = useRef(0.14);
+  const angleRef = useRef(0);
+
+  useFrame((state, delta) => {
+    if (!carrierRef.current || tokens.scene.motion === 'off') return;
+    const dt = Math.min(0.05, delta);
+    const t = state.clock.getElapsedTime();
+    const targetSpeed = paused ? 0.008 : 0.145;
+    speedRef.current = THREE.MathUtils.lerp(speedRef.current, targetSpeed, 1 - Math.exp(-dt * 4.5));
+    angleRef.current += dt * speedRef.current;
+
+    carrierRef.current.rotation.z = angleRef.current;
+    carrierRef.current.rotation.x = Math.sin(t * 0.24) * 0.18;
+    carrierRef.current.rotation.y = Math.cos(t * 0.19) * 0.24;
+  });
+
+  return (
+    <group ref={carrierRef} position={center}>
+      {children}
+    </group>
+  );
+}
+
 /**
  * GSAP-smoothed & frame-damped camera system for Landing:
  * - Organic idle camera orbital breathing around the underwater neural sanctuary
  * - Smooth pointer parallax + responsive mobile/desktop framing
  * - Scroll-synchronized CatmullRom spline through orbiting data nodes & core sphere
- * - Smooth dive impulse when zooming into a selected node or core hub
+ * - Smooth dive impulse tracking each moving node's live orbital coordinates
  */
-function LandingCameraRig({ bindings }: { bindings: LandingConstellationBindings }) {
+function LandingCameraRig({
+  bindings,
+  livePositionsRef
+}: {
+  bindings: LandingConstellationBindings;
+  livePositionsRef: React.MutableRefObject<Map<string, THREE.Vector3>>;
+}) {
   const { camera, pointer, size } = useThree();
   const tokens = useSceneTheme();
   const activePortalKey = useLandingPortalStore((s) => s.activePortalKey);
@@ -136,7 +176,9 @@ function LandingCameraRig({ bindings }: { bindings: LandingConstellationBindings
 
     if (activePortalKey) {
       const nodeId = bindings.portalToNodeId[activePortalKey];
-      const p = (nodeId ? bindings.positions.get(nodeId) : undefined) ?? LANDING_CENTER;
+      const liveVec = nodeId ? livePositionsRef.current.get(nodeId) : undefined;
+      const staticP = (nodeId ? bindings.positions.get(nodeId) : undefined) ?? LANDING_CENTER;
+      const p: [number, number, number] = liveVec ? [liveVec.x, liveVec.y, liveVec.z] : staticP;
       const isCore = activePortalKey === 'core';
       const imp = diveState.current.impulse;
 
@@ -308,6 +350,25 @@ function DependencyWorld({ route }: { route: string }) {
   const portalNodeId = activePortalKey ? landingBindings.portalToNodeId[activePortalKey] ?? null : null;
   const focusNodeId = hoveredNodeId ?? (isLanding ? portalNodeId : selectedNodeId);
   const centerX = isLanding ? LANDING_CENTER[0] : rootPos[0];
+  const liveLandingPositionsRef = useRef(new Map<string, THREE.Vector3>());
+  const orbitPaused = Boolean(hoveredNodeId || activePortalKey);
+
+  const rootFinding = useMemo(
+    () => landingNodes.find((f) => f.node.isRoot) ?? null,
+    [landingNodes]
+  );
+  const orbitingLandingNodes = useMemo(
+    () => (isLanding ? landingNodes.filter((f) => !f.node.isRoot) : landingNodes),
+    [isLanding, landingNodes]
+  );
+
+  const localLandingPosMap = useMemo(() => {
+    const m = new Map<string, [number, number, number]>();
+    for (const [id, p] of posMap.entries()) {
+      m.set(id, [p[0] - LANDING_CENTER[0], p[1] - LANDING_CENTER[1], p[2] - LANDING_CENTER[2]]);
+    }
+    return m;
+  }, [posMap]);
 
   return (
     <>
@@ -318,33 +379,33 @@ function DependencyWorld({ route }: { route: string }) {
 
       <Environment key={`${tokens.mode}-${tokens.isDark ? 'd' : 'l'}-${tier}`} resolution={tier === 'Low' ? 128 : 256}>
         <Lightformer
-          form="ring"
-          intensity={tokens.isDark ? 3.1 : 4.0}
-          color="#FFFFFF"
-          position={[4, 14, 7]}
-          rotation={[Math.PI / 2.2, 0, 0]}
-          scale={18}
-        />
-        <Lightformer
           form="rect"
-          intensity={2.1}
-          color={tokens.states.alive}
-          position={[-10, 5, 9]}
-          scale={[14, 5, 1]}
+          intensity={tokens.isDark ? 1.45 : 2.1}
+          color={tokens.isDark ? '#BDFDF4' : '#FFFFFF'}
+          position={[4, 20, 6]}
+          rotation={[Math.PI / 2, 0, 0]}
+          scale={[24, 14, 1]}
         />
         <Lightformer
           form="rect"
           intensity={1.9}
-          color="#CFFDF6"
-          position={[11, 3, -10]}
-          scale={[16, 8, 1]}
+          color={tokens.states.alive}
+          position={[-12, 6, 10]}
+          scale={[16, 6, 1]}
         />
         <Lightformer
           form="rect"
-          intensity={1.05}
+          intensity={1.7}
+          color="#CFFDF6"
+          position={[14, 4, -10]}
+          scale={[18, 9, 1]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.0}
           color={tokens.waterFloor}
-          position={[8, -11, -6]}
-          scale={[18, 6, 1]}
+          position={[8, -12, -6]}
+          scale={[20, 7, 1]}
         />
       </Environment>
 
@@ -380,107 +441,180 @@ function DependencyWorld({ route }: { route: string }) {
         boostSignal={hoveredNodeId ? 1 : 0}
       />
 
-      {/* Glowing Volumetric 3D Bezier Conduits + Fading Light-Trail Packets */}
-      {landingConduits.map((edge, idx) => {
-        const a = posMap.get(edge.from);
-        const b = posMap.get(edge.to);
-        if (!a || !b) return null;
-        const targetFinding = analysis.findingsById[edge.to];
-        const isRisky = (targetFinding?.risk.total ?? 0) >= 25;
-        const isHoverEdge = Boolean(focusNodeId && (edge.from === focusNodeId || edge.to === focusNodeId));
-        const isDriftEdge =
-          activeLens === 'Drift' &&
-          (!highlightedAncestors ||
-            (highlightedAncestors.has(edge.from) && highlightedAncestors.has(edge.to)));
-
-        const lineColor = isDriftEdge
-          ? tokens.states.haunted
-          : isHoverEdge
-            ? tokens.states.alive
-            : tokens.isDark
-              ? '#7CF5E5'
-              : '#D8FFF9';
-
-        // Use full volumetric 3D TubeGeometry waveguides for all Landing connections and highlighted Explorer paths
-        if (isLanding || isHoverEdge || isDriftEdge || isRisky) {
-          return (
-            <VolumetricBezierConduit
-              key={`${edge.from}->${edge.to}`}
-              from={a}
-              to={b}
-              color={lineColor}
-              boosted={isHoverEdge}
-              isDrift={isDriftEdge}
-              phaseOffset={(idx * 0.21) % 1}
+      {isLanding ? (
+        <>
+          {/* Central Neural Sphere Hub */}
+          {rootFinding && (
+            <IntelligentDataNode
+              key={rootFinding.node.id}
+              id={rootFinding.node.id}
+              name={rootFinding.node.name}
+              version={rootFinding.node.version}
+              riskTotal={rootFinding.risk.total}
+              state={rootFinding.classification.primaryState}
+              isRoot
+              hasAlertChild={hasAlertChild}
+              position={LANDING_CENTER}
+              isRightOfCenter
+              isSelected={activePortalKey === CORE_PORTAL_SPEC.key}
+              isHovered={hoveredNodeId === rootFinding.node.id}
+              isBeatActive={scrollBeat === CORE_PORTAL_SPEC.beat}
+              portalSpec={CORE_PORTAL_SPEC}
+              dimmed={false}
+              onHover={setHoveredNodeId}
+              onSelect={() => openPortal(CORE_PORTAL_SPEC.key)}
             />
-          );
-        }
+          )}
 
-        const mid: [number, number, number] = [
-          (a[0] + b[0]) * 0.5,
-          (a[1] + b[1]) * 0.5 + 1.4,
-          (a[2] + b[2]) * 0.5
-        ];
+          {/* Synchronized Continuous Orbital Carousel for the 6 Feature Data Crystals & Beams */}
+          <LandingOrbitCarrier center={LANDING_CENTER} paused={orbitPaused}>
+            {landingConduits.map((edge, idx) => {
+              const a = localLandingPosMap.get(edge.from);
+              const b = localLandingPosMap.get(edge.to);
+              if (!a || !b) return null;
+              const isHoverEdge = Boolean(focusNodeId && (edge.from === focusNodeId || edge.to === focusNodeId));
+              const lineColor = isHoverEdge
+                ? tokens.states.alive
+                : tokens.isDark
+                  ? '#7CF5E5'
+                  : '#D8FFF9';
 
-        return (
-          <QuadraticBezierLine
-            key={`${edge.from}->${edge.to}`}
-            start={a}
-            end={b}
-            mid={mid}
-            color={lineColor}
-            lineWidth={1.15}
-            transparent
-            opacity={tokens.isDark ? 0.36 : 0.48}
-          />
-        );
-      })}
+              return (
+                <VolumetricBezierConduit
+                  key={`${edge.from}->${edge.to}`}
+                  from={a}
+                  to={b}
+                  color={lineColor}
+                  boosted={isHoverEdge}
+                  isDrift={false}
+                  phaseOffset={(idx * 0.21) % 1}
+                />
+              );
+            })}
 
-      {/* Central Neural Sphere & Distinct Geometric Intelligent Data Nodes */}
-      {landingNodes.map((f) => {
-        const pos = posMap.get(f.node.id);
-        if (!pos) return null;
-        const matchesQuery = !q || f.node.name.toLowerCase().includes(q);
-        const matchesState = !stateFilter || f.node.isRoot || f.classification.primaryState === stateFilter;
-        const dimmed = !matchesQuery || !matchesState;
-        const portalSpec = isLanding ? landingBindings.nodeToPortal[f.node.id] : undefined;
-        const isBeatActive = Boolean(isLanding && portalSpec && scrollBeat === portalSpec.beat);
-        const isNodeSelected = isLanding
-          ? Boolean(portalSpec && activePortalKey === portalSpec.key)
-          : selectedNodeId === f.node.id;
+            {orbitingLandingNodes.map((f) => {
+              const relPos = localLandingPosMap.get(f.node.id);
+              const absPos = posMap.get(f.node.id);
+              if (!relPos || !absPos) return null;
+              const portalSpec = landingBindings.nodeToPortal[f.node.id];
+              const isBeatActive = Boolean(portalSpec && scrollBeat === portalSpec.beat);
+              const isNodeSelected = Boolean(portalSpec && activePortalKey === portalSpec.key);
 
-        return (
-          <IntelligentDataNode
-            key={f.node.id}
-            id={f.node.id}
-            name={f.node.name}
-            version={f.node.version}
-            riskTotal={f.risk.total}
-            state={f.classification.primaryState}
-            isRoot={f.node.isRoot}
-            hasAlertChild={hasAlertChild}
-            position={pos}
-            isRightOfCenter={pos[0] >= centerX - 0.35}
-            isSelected={isNodeSelected}
-            isHovered={hoveredNodeId === f.node.id}
-            isBeatActive={isBeatActive}
-            portalSpec={portalSpec}
-            dimmed={dimmed}
-            onHover={setHoveredNodeId}
-            onSelect={(id) => {
-              if (isLanding) {
-                const spec = landingBindings.nodeToPortal[id] ?? CORE_PORTAL_SPEC;
-                openPortal(spec.key);
-                return;
-              }
-              selectNode(id);
-            }}
-          />
-        );
-      })}
+              return (
+                <IntelligentDataNode
+                  key={f.node.id}
+                  id={f.node.id}
+                  name={f.node.name}
+                  version={f.node.version}
+                  riskTotal={f.risk.total}
+                  state={f.classification.primaryState}
+                  position={relPos}
+                  isRightOfCenter={absPos[0] >= centerX - 0.35}
+                  livePositionsRef={liveLandingPositionsRef}
+                  isSelected={isNodeSelected}
+                  isHovered={hoveredNodeId === f.node.id}
+                  isBeatActive={isBeatActive}
+                  portalSpec={portalSpec}
+                  dimmed={false}
+                  onHover={setHoveredNodeId}
+                  onSelect={(id) => {
+                    const spec = landingBindings.nodeToPortal[id] ?? CORE_PORTAL_SPEC;
+                    openPortal(spec.key);
+                  }}
+                />
+              );
+            })}
+          </LandingOrbitCarrier>
+        </>
+      ) : (
+        <>
+          {/* Explorer Mode Conduits + Force/Seabed Dependency Graph */}
+          {landingConduits.map((edge, idx) => {
+            const a = posMap.get(edge.from);
+            const b = posMap.get(edge.to);
+            if (!a || !b) return null;
+            const targetFinding = analysis.findingsById[edge.to];
+            const isRisky = (targetFinding?.risk.total ?? 0) >= 25;
+            const isHoverEdge = Boolean(focusNodeId && (edge.from === focusNodeId || edge.to === focusNodeId));
+            const isDriftEdge =
+              activeLens === 'Drift' &&
+              (!highlightedAncestors ||
+                (highlightedAncestors.has(edge.from) && highlightedAncestors.has(edge.to)));
+
+            const lineColor = isDriftEdge
+              ? tokens.states.haunted
+              : isHoverEdge
+                ? tokens.states.alive
+                : tokens.isDark
+                  ? '#7CF5E5'
+                  : '#D8FFF9';
+
+            if (isHoverEdge || isDriftEdge || isRisky) {
+              return (
+                <VolumetricBezierConduit
+                  key={`${edge.from}->${edge.to}`}
+                  from={a}
+                  to={b}
+                  color={lineColor}
+                  boosted={isHoverEdge}
+                  isDrift={isDriftEdge}
+                  phaseOffset={(idx * 0.21) % 1}
+                />
+              );
+            }
+
+            const mid: [number, number, number] = [
+              (a[0] + b[0]) * 0.5,
+              (a[1] + b[1]) * 0.5 + 1.4,
+              (a[2] + b[2]) * 0.5
+            ];
+
+            return (
+              <QuadraticBezierLine
+                key={`${edge.from}->${edge.to}`}
+                start={a}
+                end={b}
+                mid={mid}
+                color={lineColor}
+                lineWidth={1.15}
+                transparent
+                opacity={tokens.isDark ? 0.36 : 0.48}
+              />
+            );
+          })}
+
+          {landingNodes.map((f) => {
+            const pos = posMap.get(f.node.id);
+            if (!pos) return null;
+            const matchesQuery = !q || f.node.name.toLowerCase().includes(q);
+            const matchesState = !stateFilter || f.node.isRoot || f.classification.primaryState === stateFilter;
+            const dimmed = !matchesQuery || !matchesState;
+
+            return (
+              <IntelligentDataNode
+                key={f.node.id}
+                id={f.node.id}
+                name={f.node.name}
+                version={f.node.version}
+                riskTotal={f.risk.total}
+                state={f.classification.primaryState}
+                isRoot={f.node.isRoot}
+                hasAlertChild={hasAlertChild}
+                position={pos}
+                isRightOfCenter={pos[0] >= centerX - 0.35}
+                isSelected={selectedNodeId === f.node.id}
+                isHovered={hoveredNodeId === f.node.id}
+                dimmed={dimmed}
+                onHover={setHoveredNodeId}
+                onSelect={selectNode}
+              />
+            );
+          })}
+        </>
+      )}
 
       {isLanding ? (
-        <LandingCameraRig bindings={landingBindings} />
+        <LandingCameraRig bindings={landingBindings} livePositionsRef={liveLandingPositionsRef} />
       ) : (
         <>
           <ExplorerCameraRig targetPos={selectedPos} />

@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Edges, Html, RoundedBox } from '@react-three/drei';
 import gsap from 'gsap';
 import * as THREE from 'three';
 import type { PackageState } from '../engine';
-import type { LandingPortalSpec } from '../data/landingPortalStore';
+import { LANDING_CENTER, type LandingPortalSpec } from '../data/landingPortalStore';
 import { useSceneTheme } from '../theme/useSceneTheme';
 import { useQualityStore } from './QualityManager';
 import { createNetWeaveTexture, createSoftGlowTexture } from './RealisticMaterials';
@@ -41,15 +41,15 @@ interface OrbitRingSpec {
 }
 
 const ORBIT_RING_SPECS: OrbitRingSpec[] = [
-  { radius: 3.62, tilt: [1.18, 0.24, 0.14], speed: 0.22, phase: 0.1, tubeRadius: 0.024, packets: 3 },
-  { radius: 4.18, tilt: [0.68, -0.52, -0.22], speed: -0.17, phase: 0.35, tubeRadius: 0.02, packets: 3 },
-  { radius: 4.78, tilt: [1.46, 0.42, 0.62], speed: 0.13, phase: 0.62, tubeRadius: 0.017, packets: 2 },
-  { radius: 5.38, tilt: [-0.95, 0.31, -0.4], speed: -0.1, phase: 0.85, tubeRadius: 0.014, packets: 2 }
+  { radius: 3.62, tilt: [1.18, 0.24, 0.14], speed: 0.26, phase: 0.1, tubeRadius: 0.025, packets: 4 },
+  { radius: 4.18, tilt: [0.68, -0.52, -0.22], speed: -0.21, phase: 0.35, tubeRadius: 0.021, packets: 4 },
+  { radius: 4.78, tilt: [1.46, 0.42, 0.62], speed: 0.17, phase: 0.62, tubeRadius: 0.018, packets: 3 },
+  { radius: 5.38, tilt: [-0.95, 0.31, -0.4], speed: -0.14, phase: 0.85, tubeRadius: 0.015, packets: 3 }
 ];
 
 /**
  * Multi-radius, multi-inclination 3D orbital waveguide pathways surrounding the Neural Sphere
- * with volumetric TubeGeometry shaders and instanced photon energy packets + fading light trails.
+ * with precessing volumetric TubeGeometry shaders and instanced photon energy packets + fading light trails.
  */
 export function OrbitalPathwaySystem({
   center,
@@ -63,6 +63,7 @@ export function OrbitalPathwaySystem({
   const tokens = useSceneTheme();
   const tier = useQualityStore((s) => s.tier);
   const groupRef = useRef<THREE.Group>(null);
+  const ringMeshRefs = useRef<(THREE.Mesh | null)[]>([]);
   const packetMeshRef = useRef<THREE.InstancedMesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const tmpVec = useMemo(() => new THREE.Vector3(), []);
@@ -101,9 +102,9 @@ export function OrbitalPathwaySystem({
         tokens.isDark ? '#3FD4C5' : '#2E8F85',
         tokens.isDark ? '#E4FFFC' : '#FFFFFF'
       );
-      mat.uniforms.uSpeed.value = Math.abs(spec.speed) * 1.45;
+      mat.uniforms.uSpeed.value = Math.abs(spec.speed) * 1.65;
       mat.uniforms.uPhase.value = spec.phase;
-      mat.uniforms.uOpacity.value = highlighted ? 0.56 : 0.34;
+      mat.uniforms.uOpacity.value = highlighted ? 0.56 : 0.36;
       return mat;
     });
   }, [activeRings.length]);
@@ -112,18 +113,18 @@ export function OrbitalPathwaySystem({
     materials.forEach((mat, i) => {
       mat.uniforms.uBaseColor.value.set(tokens.isDark ? '#46D9CA' : '#2C8A80');
       mat.uniforms.uPulseColor.value.set(tokens.isDark ? '#E8FFFD' : '#FFFFFF');
-      mat.uniforms.uOpacity.value = highlighted ? 0.54 : tokens.isDark ? 0.36 : 0.44;
+      mat.uniforms.uOpacity.value = highlighted ? 0.56 : tokens.isDark ? 0.38 : 0.45;
       mat.uniforms.uBoost.value = (highlighted ? 0.65 : 0.0) + (boostSignal ?? 0) * 0.4;
-      mat.uniforms.uSpeed.value = Math.abs(activeRings[i].speed) * (highlighted ? 2.1 : 1.45);
+      mat.uniforms.uSpeed.value = Math.abs(activeRings[i].speed) * (highlighted ? 2.4 : 1.7);
     });
   }, [tokens.isDark, highlighted, boostSignal, materials, activeRings]);
 
-  // 1 lead droplet + 3 fading trail droplets per orbiting packet
+  // 1 lead photon + 4 fading trail droplets per orbiting packet
   const totalPackets = useMemo(
     () => activeRings.reduce((sum, r) => sum + r.packets, 0),
     [activeRings]
   );
-  const trailSteps = 4;
+  const trailSteps = 5;
   const totalInstances = totalPackets * trailSteps;
 
   useFrame((state) => {
@@ -131,14 +132,21 @@ export function OrbitalPathwaySystem({
     const isMoving = tokens.scene.motion !== 'off';
     const animTime = isMoving ? t : 0;
 
-    materials.forEach((mat) => {
+    materials.forEach((mat, idx) => {
       if (isMoving) {
         mat.uniforms.uTime.value = t;
+      }
+      const mesh = ringMeshRefs.current[idx];
+      if (mesh && isMoving) {
+        const s = activeRings[idx];
+        mesh.rotation.x = s.tilt[0] + Math.sin(t * 0.24 + idx) * 0.08;
+        mesh.rotation.y = s.tilt[1] + Math.cos(t * 0.19 + idx * 1.3) * 0.1;
       }
     });
 
     if (groupRef.current && isMoving) {
-      groupRef.current.rotation.y = Math.sin(t * 0.12) * 0.08;
+      groupRef.current.rotation.y = Math.sin(t * 0.18) * 0.14;
+      groupRef.current.rotation.z = Math.cos(t * 0.14) * 0.05;
     }
 
     if (!packetMeshRef.current) return;
@@ -146,16 +154,23 @@ export function OrbitalPathwaySystem({
 
     for (let rIdx = 0; rIdx < ringGeometries.length; rIdx++) {
       const { spec, curve, euler } = ringGeometries[rIdx];
-      const baseSpeed = spec.speed * (highlighted ? 1.45 : 1.0);
+      if (isMoving) {
+        euler.set(
+          spec.tilt[0] + Math.sin(t * 0.24 + rIdx) * 0.08,
+          spec.tilt[1] + Math.cos(t * 0.19 + rIdx * 1.3) * 0.1,
+          spec.tilt[2]
+        );
+      }
+      const baseSpeed = spec.speed * (highlighted ? 1.5 : 1.0);
       for (let p = 0; p < spec.packets; p++) {
         const uLead = ((animTime * baseSpeed + spec.phase + p / spec.packets) % 1 + 1) % 1;
         for (let tail = 0; tail < trailSteps; tail++) {
-          const uTrail = ((uLead - Math.sign(baseSpeed || 1) * tail * 0.015) % 1 + 1) % 1;
+          const uTrail = ((uLead - Math.sign(baseSpeed || 1) * tail * 0.013) % 1 + 1) % 1;
           curve.getPointAt(uTrail, tmpVec);
           tmpVec.applyEuler(euler);
           dummy.position.copy(tmpVec);
-          const scale = (1 - tail * 0.21) * (highlighted ? 0.095 : 0.072);
-          dummy.scale.setScalar(Math.max(0.015, scale));
+          const scale = (1 - tail * 0.17) * (highlighted ? 0.105 : 0.078);
+          dummy.scale.setScalar(Math.max(0.014, scale));
           dummy.updateMatrix();
           packetMeshRef.current.setMatrixAt(instanceIdx++, dummy.matrix);
         }
@@ -167,7 +182,15 @@ export function OrbitalPathwaySystem({
   return (
     <group ref={groupRef} position={center}>
       {ringGeometries.map((ring, idx) => (
-        <mesh key={idx} geometry={ring.tubeGeo} rotation={ring.spec.tilt} material={materials[idx]} />
+        <mesh
+          key={idx}
+          ref={(el) => {
+            ringMeshRefs.current[idx] = el;
+          }}
+          geometry={ring.tubeGeo}
+          rotation={ring.spec.tilt}
+          material={materials[idx]}
+        />
       ))}
       <instancedMesh ref={packetMeshRef} args={[undefined, undefined, totalInstances]}>
         <sphereGeometry args={[1, 8, 8]} />
@@ -219,7 +242,7 @@ export function VolumetricBezierConduit({
       curve: c,
       tubeGeo: new THREE.TubeGeometry(c, tubularSegs, 0.026, 5, false)
     };
-  }, [from, to, phaseOffset, tier]);
+  }, [from[0], from[1], from[2], to[0], to[1], to[2], phaseOffset, tier]);
 
   useEffect(() => {
     return () => {
@@ -335,6 +358,9 @@ export function CentralNeuralSphere({
   const synapseRef = useRef<THREE.Points>(null);
   const ring1Ref = useRef<THREE.Group>(null);
   const ring2Ref = useRef<THREE.Mesh>(null);
+  const ring3Ref = useRef<THREE.Mesh>(null);
+  const scanRingRef = useRef<THREE.Mesh>(null);
+  const scanMatRef = useRef<THREE.MeshBasicMaterial>(null);
   const crystalCoreRef = useRef<THREE.Group>(null);
   const rippleMeshRef = useRef<THREE.Mesh>(null);
   const rippleMatRef = useRef<THREE.MeshBasicMaterial>(null);
@@ -454,24 +480,51 @@ export function CentralNeuralSphere({
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
     const isMoving = tokens.scene.motion !== 'off';
-    const rProg = rippleState.current.progress;
+    const clickProg = rippleState.current.progress;
+    // Autonomous rhythmic neural heartbeat pulse every 3.6s when idle
+    const autoCycle = isMoving ? ((t * 0.28) % 1) * 2.1 : -1;
+    const autoProg = autoCycle >= 0 && autoCycle <= 1.2 ? autoCycle : -1;
+    const rProg = clickProg >= 0 ? clickProg : autoProg;
 
     if (isMoving) {
       latticeMat.uniforms.uTime.value = t;
-      innerLatticeMat.uniforms.uTime.value = -t * 0.75;
+      innerLatticeMat.uniforms.uTime.value = -t * 0.85;
       synapseMat.uniforms.uTime.value = t;
 
-      if (outerLatticeRef.current) outerLatticeRef.current.rotation.y = t * (active ? 0.11 : 0.055);
-      if (synapseRef.current) synapseRef.current.rotation.y = t * (active ? 0.11 : 0.055);
-      if (innerLatticeRef.current) {
-        innerLatticeRef.current.rotation.y = -t * 0.095;
-        innerLatticeRef.current.rotation.x = Math.sin(t * 0.25) * 0.12;
+      if (outerLatticeRef.current) {
+        outerLatticeRef.current.rotation.y = t * (active ? 0.14 : 0.085);
+        outerLatticeRef.current.rotation.z = Math.sin(t * 0.22) * 0.09;
       }
-      if (ring1Ref.current) ring1Ref.current.rotation.z = t * (active ? 0.32 : 0.16);
-      if (ring2Ref.current) ring2Ref.current.rotation.y = -t * (active ? 0.24 : 0.12);
+      if (synapseRef.current) {
+        synapseRef.current.rotation.y = t * (active ? 0.14 : 0.085);
+        synapseRef.current.rotation.z = Math.sin(t * 0.22) * 0.09;
+      }
+      if (innerLatticeRef.current) {
+        innerLatticeRef.current.rotation.y = -t * 0.13;
+        innerLatticeRef.current.rotation.x = Math.sin(t * 0.32) * 0.18;
+      }
+      if (ring1Ref.current) {
+        ring1Ref.current.rotation.z = t * (active ? 0.44 : 0.24);
+        ring1Ref.current.rotation.x = Math.PI / 2.3 + Math.sin(t * 0.3) * 0.14;
+      }
+      if (ring2Ref.current) {
+        ring2Ref.current.rotation.y = -t * (active ? 0.36 : 0.19);
+        ring2Ref.current.rotation.z = Math.cos(t * 0.26) * 0.16;
+      }
+      if (ring3Ref.current) {
+        ring3Ref.current.rotation.x = t * 0.28;
+        ring3Ref.current.rotation.y = t * 0.16;
+      }
+      if (scanRingRef.current && scanMatRef.current) {
+        const scanY = Math.sin(t * 0.82) * 2.48;
+        const r = Math.sqrt(Math.max(0.18, 2.86 * 2.86 - scanY * scanY));
+        scanRingRef.current.position.y = scanY;
+        scanRingRef.current.scale.set(r, r, 1);
+        scanMatRef.current.opacity = (0.14 + (1 - Math.abs(scanY) / 2.6) * 0.24) * (dimmed ? 0.2 : 1);
+      }
       if (crystalCoreRef.current) {
-        crystalCoreRef.current.rotation.y = -t * 0.28;
-        crystalCoreRef.current.rotation.x = Math.sin(t * 0.45) * 0.2;
+        crystalCoreRef.current.rotation.y = -t * 0.42;
+        crystalCoreRef.current.rotation.x = Math.sin(t * 0.62) * 0.28;
       }
     }
 
@@ -480,9 +533,9 @@ export function CentralNeuralSphere({
     synapseMat.uniforms.uRippleProgress.value = rProg;
 
     if (rippleMeshRef.current && rippleMatRef.current) {
-      if (rProg >= 0 && rProg <= 1.25) {
+      if (clickProg >= 0 && clickProg <= 1.25) {
         rippleMeshRef.current.visible = true;
-        const norm = Math.min(1, rProg / 1.25);
+        const norm = Math.min(1, clickProg / 1.25);
         const s = 2.7 + norm * 3.8;
         rippleMeshRef.current.scale.set(s, s, s);
         rippleMatRef.current.opacity = (1 - norm) * 0.65;
@@ -577,13 +630,13 @@ export function CentralNeuralSphere({
           thickness={2.25}
           attenuationColor={tokens.isDark ? '#167F77' : '#6EDFD3'}
           attenuationDistance={4.4}
-          roughness={0.05}
+          roughness={0.09}
           metalness={0.02}
-          clearcoat={1}
-          clearcoatRoughness={0.03}
+          clearcoat={0.75}
+          clearcoatRoughness={0.16}
           iridescence={lowTier ? 0 : 0.52}
           iridescenceIOR={1.32}
-          envMapIntensity={2.2}
+          envMapIntensity={1.65}
           depthWrite={!lowTier}
         />
       </mesh>
@@ -664,6 +717,32 @@ export function CentralNeuralSphere({
           roughness={0.18}
           transparent
           opacity={active ? 0.68 : 0.45}
+        />
+      </mesh>
+
+      {/* Third inner diagonal kinetic stabilizer ring */}
+      <mesh ref={ring3Ref} rotation={[-0.65, 0.52, 0.4]}>
+        <torusGeometry args={[3.04, 0.014, 10, 84]} />
+        <meshStandardMaterial
+          color="#A6FFF3"
+          metalness={0.9}
+          roughness={0.15}
+          transparent
+          opacity={active ? 0.64 : 0.36}
+        />
+      </mesh>
+
+      {/* Continuous holographic latitude sonar scanner sweeping across sphere */}
+      <mesh ref={scanRingRef} rotation={[Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.982, 1.0, 64]} />
+        <meshBasicMaterial
+          ref={scanMatRef}
+          color={tokens.isDark ? '#8BFFF0' : '#FFFFFF'}
+          transparent
+          opacity={0.28}
+          side={THREE.DoubleSide}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
         />
       </mesh>
 
@@ -768,6 +847,7 @@ export function IntelligentDataNode({
   hasAlertChild,
   position,
   isRightOfCenter,
+  livePositionsRef,
   isSelected,
   isHovered,
   isBeatActive,
@@ -785,6 +865,7 @@ export function IntelligentDataNode({
   hasAlertChild?: boolean;
   position: [number, number, number];
   isRightOfCenter?: boolean;
+  livePositionsRef?: React.MutableRefObject<Map<string, THREE.Vector3>>;
   isSelected: boolean;
   isHovered: boolean;
   isBeatActive?: boolean;
@@ -797,12 +878,17 @@ export function IntelligentDataNode({
   const tier = useQualityStore((s) => s.tier);
   const lowTier = tier === 'Low';
   const groupRef = useRef<THREE.Group>(null);
+  const crystalShellRef = useRef<THREE.Group>(null);
   const reticleRef = useRef<THREE.Mesh>(null);
   const innerCoreRef = useRef<THREE.Group>(null);
+  const gyroOuterRef = useRef<THREE.Group>(null);
+  const gyroInnerRef = useRef<THREE.Mesh>(null);
   const cubeGlassMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
   const innerGemMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
   const innerWhiteMatRef = useRef<THREE.MeshBasicMaterial>(null);
   const worldVec = useMemo(() => new THREE.Vector3(...position), [position]);
+  const liveWorldVec = useMemo(() => new THREE.Vector3(), []);
+  const [alignLeft, setAlignLeft] = useState(Boolean(isRightOfCenter));
   const color = stateHex(state, tokens);
   const glowTex = useMemo(() => createSoftGlowTexture(), []);
   const netTex = useMemo(() => createNetWeaveTexture(), []);
@@ -814,6 +900,7 @@ export function IntelligentDataNode({
   }, []);
 
   const activityRatio = Math.min(1, Math.max(0.15, riskTotal / 100));
+  const seed = useMemo(() => position[0] * 1.3 + position[1] * 0.9 + position[2] * 0.7, [position]);
 
   useFrame((clock) => {
     const t = clock.clock.getElapsedTime();
@@ -821,18 +908,47 @@ export function IntelligentDataNode({
     const activeNow = isSelected || isHovered || Boolean(isBeatActive);
 
     if (groupRef.current && isMoving) {
-      groupRef.current.position.y = position[1] + Math.sin(t * 0.92 + position[0]) * 0.11;
-      groupRef.current.rotation.y = Math.sin(t * 0.34 + position[2]) * 0.18;
+      groupRef.current.position.y = position[1] + Math.sin(t * 1.12 + seed) * 0.16;
+      groupRef.current.position.x = position[0] + Math.cos(t * 0.84 + seed) * 0.08;
+      if (crystalShellRef.current) {
+        crystalShellRef.current.rotation.y = t * (activeNow ? 0.55 : 0.28) + seed;
+        crystalShellRef.current.rotation.x = Math.sin(t * 0.65 + seed) * 0.24;
+      }
       if (reticleRef.current) {
-        reticleRef.current.rotation.z = -t * (activeNow ? 1.1 : 0.65);
+        reticleRef.current.rotation.z = -t * (activeNow ? 1.25 : 0.75);
+      }
+      if (gyroOuterRef.current) {
+        gyroOuterRef.current.rotation.z = t * (activeNow ? 1.15 : 0.62);
+        gyroOuterRef.current.rotation.x = Math.PI / 2.3 + Math.sin(t * 0.48 + seed) * 0.18;
+      }
+      if (gyroInnerRef.current) {
+        gyroInnerRef.current.rotation.y = -t * (activeNow ? 1.35 : 0.78);
       }
       if (innerCoreRef.current) {
-        innerCoreRef.current.rotation.y = t * (0.42 + activityRatio * 0.35) + position[0];
-        innerCoreRef.current.rotation.x = Math.sin(t * 0.55 + position[1]) * 0.26;
+        innerCoreRef.current.rotation.y = -t * (0.58 + activityRatio * 0.42) + seed;
+        innerCoreRef.current.rotation.x = Math.cos(t * 0.72 + seed) * 0.34;
       }
     }
 
-    const posForDist = groupRef.current ? groupRef.current.position : worldVec.set(...position);
+    if (groupRef.current) {
+      groupRef.current.getWorldPosition(liveWorldVec);
+      if (livePositionsRef) {
+        let entry = livePositionsRef.current.get(id);
+        if (!entry) {
+          entry = new THREE.Vector3();
+          livePositionsRef.current.set(id, entry);
+        }
+        entry.copy(liveWorldVec);
+      }
+      if (activeNow) {
+        const shouldAlignLeft = liveWorldVec.x >= LANDING_CENTER[0] - 0.35;
+        if (shouldAlignLeft !== alignLeft) {
+          setAlignLeft(shouldAlignLeft);
+        }
+      }
+    }
+
+    const posForDist = groupRef.current ? liveWorldVec : worldVec.set(...position);
     const dist = clock.camera.position.distanceTo(posForDist);
     const nearFade = THREE.MathUtils.clamp((dist - 0.85) / 1.5, 0.2, 1.0);
     const dimMul = dimmed ? 0.22 : 1.0;
@@ -848,8 +964,8 @@ export function IntelligentDataNode({
       }
     }
     if (innerGemMatRef.current) {
-      const pulse = isMoving ? Math.sin(t * (2.2 + activityRatio * 2.5) + position[0]) * 0.16 : 0;
-      const baseIntensity = activeNow ? 0.88 : 0.42 + activityRatio * 0.42 + pulse;
+      const pulse = isMoving ? Math.sin(t * (2.6 + activityRatio * 2.8) + seed) * 0.2 : 0;
+      const baseIntensity = activeNow ? 0.92 : 0.44 + activityRatio * 0.45 + pulse;
       innerGemMatRef.current.emissiveIntensity = baseIntensity * nearFade * dimMul;
     }
     if (innerWhiteMatRef.current) {
@@ -903,8 +1019,8 @@ export function IntelligentDataNode({
 
     if (state === 'Ghost net') {
       return (
-        <mesh>
-          <cylinderGeometry args={[size * 0.48, size * 0.48, size * 1.02, 6]} />
+        <mesh scale={[0.84, 1.24, 0.84]}>
+          <octahedronGeometry args={[size * 0.58, 0]} />
           <meshPhysicalMaterial {...matProps} />
           {edgeEl}
         </mesh>
@@ -937,7 +1053,7 @@ export function IntelligentDataNode({
     if (state === 'Fading') {
       return (
         <mesh>
-          <cylinderGeometry args={[size * 0.5, size * 0.42, size * 0.94, 8]} />
+          <dodecahedronGeometry args={[size * 0.54, 0]} />
           <meshPhysicalMaterial {...matProps} />
           {edgeEl}
         </mesh>
@@ -951,9 +1067,9 @@ export function IntelligentDataNode({
     );
   };
 
-  // Smart HUD anchoring: nodes on the right half anchor inward-left so tooltips NEVER clip off viewport edge!
-  const hudPos: [number, number, number] = isRightOfCenter ? [-1.15, 0.95, 0] : [0.35, 1.35, 0];
-  const hudTransform = isRightOfCenter ? 'translate(-100%, -50%)' : 'translate(-20%, -100%)';
+  // Smart HUD anchoring: dynamically flip inward based on live world position so orbiting nodes NEVER clip viewport edge!
+  const hudPos: [number, number, number] = alignLeft ? [-1.15, 0.95, 0] : [0.35, 1.35, 0];
+  const hudTransform = alignLeft ? 'translate(-100%, -50%)' : 'translate(-20%, -100%)';
 
   return (
     <group
@@ -973,7 +1089,7 @@ export function IntelligentDataNode({
         onHover(null);
       }}
     >
-      {renderOuterHousing()}
+      <group ref={crystalShellRef}>{renderOuterHousing()}</group>
 
       {/* Ghost net braided shroud */}
       {state === 'Ghost net' && (
@@ -1038,36 +1154,38 @@ export function IntelligentDataNode({
         </sprite>
       )}
 
-      {/* Precision brushed-metal orbital gyro ring */}
-      {(state === 'Fading' || state === 'Haunted' || state === 'Possessed' || active) && (
-        <group rotation={[Math.PI / 2.3, 0.3, 0]}>
-          <mesh>
-            <torusGeometry args={[1.18, active ? 0.034 : 0.024, 14, 72]} />
+      {/* Active Counter-Rotating Orbital Telemetry Gyro + Relay Beacon */}
+      <group ref={gyroOuterRef} rotation={[Math.PI / 2.3, 0.3, 0]}>
+        <mesh>
+          <torusGeometry args={[1.18, active ? 0.034 : 0.022, 14, 72]} />
+          <meshStandardMaterial
+            color={color}
+            emissive={color}
+            emissiveIntensity={active ? 0.5 : 0.22}
+            metalness={0.88}
+            roughness={0.16}
+            transparent
+            opacity={dimmed ? 0.2 : active || state !== 'Alive' ? 0.88 : 0.52}
+            envMapIntensity={1.75}
+          />
+        </mesh>
+        <mesh position={[1.18, 0, 0]}>
+          <sphereGeometry args={[0.055, 8, 8]} />
+          <meshBasicMaterial color="#FFFFFF" />
+        </mesh>
+        {(state === 'Possessed' || state === 'Haunted' || active) && (
+          <mesh ref={gyroInnerRef} rotation={[0.48, -0.52, 0]}>
+            <torusGeometry args={[1.32, 0.015, 10, 64]} />
             <meshStandardMaterial
-              color={color}
-              emissive={color}
-              emissiveIntensity={active ? 0.45 : 0.2}
-              metalness={0.88}
-              roughness={0.16}
+              color="#DCFFFA"
+              metalness={0.92}
+              roughness={0.14}
               transparent
-              opacity={dimmed ? 0.22 : 0.88}
-              envMapIntensity={1.75}
+              opacity={dimmed ? 0.16 : 0.74}
             />
           </mesh>
-          {(state === 'Possessed' || active) && (
-            <mesh rotation={[0.48, -0.52, 0]}>
-              <torusGeometry args={[1.32, 0.015, 10, 64]} />
-              <meshStandardMaterial
-                color="#DCFFFA"
-                metalness={0.92}
-                roughness={0.14}
-                transparent
-                opacity={dimmed ? 0.16 : 0.7}
-              />
-            </mesh>
-          )}
-        </group>
-      )}
+        )}
+      </group>
 
       {/* Selection Reticle */}
       {active && (

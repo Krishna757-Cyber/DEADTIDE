@@ -171,6 +171,7 @@ export function OceanAtmosphereBackdrop() {
 export function GodRays() {
   const tokens = useSceneTheme();
   const intensity = tokens.scene.lightRays;
+  const raysGroupRef = useRef<THREE.Group>(null);
   const mat = useMemo(
     () => createGodRayMaterial(tokens.isDark ? '#7CECE0' : '#FFFFFF', intensity),
     []
@@ -184,7 +185,12 @@ export function GodRays() {
 
   useFrame((state) => {
     if (tokens.scene.motion !== 'off') {
-      mat.uniforms.uTime.value = state.clock.getElapsedTime();
+      const t = state.clock.getElapsedTime();
+      mat.uniforms.uTime.value = t;
+      if (raysGroupRef.current) {
+        raysGroupRef.current.position.x = Math.sin(t * 0.16) * 0.85;
+        raysGroupRef.current.rotation.z = Math.sin(t * 0.12) * 0.032;
+      }
     }
   });
 
@@ -204,7 +210,7 @@ export function GodRays() {
   if (intensity <= 0.02) return null;
 
   return (
-    <group>
+    <group ref={raysGroupRef}>
       {rays.map((r, idx) => (
         <mesh
           key={idx}
@@ -292,16 +298,21 @@ export function MarineSnowAndBubbles() {
   useFrame((state, delta) => {
     if (tokens.scene.motion === 'off') return;
     const t = state.clock.getElapsedTime();
-    if (snowRef.current) snowRef.current.rotation.y += delta * 0.008;
+    if (snowRef.current) {
+      snowRef.current.rotation.y += delta * 0.012;
+      snowRef.current.position.y = Math.cos(t * 0.24) * 0.42;
+    }
     if (dustRef.current) {
-      dustRef.current.rotation.y -= delta * 0.011;
-      dustRef.current.position.y = Math.sin(t * 0.35) * 0.35;
+      dustRef.current.rotation.y -= delta * 0.018;
+      dustRef.current.position.x = Math.sin(t * 0.28) * 0.65;
+      dustRef.current.position.y = Math.sin(t * 0.38) * 0.45;
     }
     if (bubbleRef.current && bubbleCount > 0) {
+      bubbleRef.current.position.x = Math.sin(t * 0.72) * 0.28;
       const pos = bubbleRef.current.geometry.attributes.position as THREE.BufferAttribute;
       const active = Math.min(bubbleCount, pos.count);
       for (let i = 0; i < active; i++) {
-        let y = pos.getY(i) + delta * 0.9;
+        let y = pos.getY(i) + delta * 1.15;
         if (y > 9) y = -20;
         pos.setY(i, y);
       }
