@@ -1,0 +1,129 @@
+{
+  "id": "sample-pypi-ml",
+  "label": "Sample 2: Python Data Pipeline (PyPI)",
+  "description": "PyPI requirements.txt with active scientific packages alongside legacy urllib3 and pyyaml.",
+  "capturedAt": "2026-11-20T10:00:00Z",
+  "ecosystem": "pypi",
+  "manifestText": "numpy==1.26.4\npandas==2.2.2\nurllib3==1.26.5\npyyaml==5.3.1\nrequests==2.32.3",
+  "graph": {
+    "rootId": "root:ocean-etl",
+    "ecosystem": "pypi",
+    "capped": false,
+    "originalNodeCount": 6,
+    "capturedAt": "2026-11-20T10:00:00Z",
+    "isSnapshot": true,
+    "nodes": [
+      {
+        "id": "root:ocean-etl",
+        "name": "ocean-etl",
+        "version": "0.9.0",
+        "ecosystem": "root",
+        "isRoot": true,
+        "locked": true,
+        "depth": 0,
+        "advisories": [],
+        "takeover": { "evidenceIds": [] },
+        "evidenceIds": ["ev-py-root"]
+      },
+      {
+        "id": "pypi:numpy@1.26.4",
+        "name": "numpy",
+        "version": "1.26.4",
+        "ecosystem": "pypi",
+        "locked": true,
+        "depth": 1,
+        "lastReleaseAt": "2026-02-05T10:00:00Z",
+        "lastReleaseEvidenceId": "ev-numpy-rel",
+        "advisories": [],
+        "takeover": { "evidenceIds": [] },
+        "evidenceIds": ["ev-numpy-rel"]
+      },
+      {
+        "id": "pypi:pandas@2.2.2",
+        "name": "pandas",
+        "version": "2.2.2",
+        "ecosystem": "pypi",
+        "locked": true,
+        "depth": 1,
+        "lastReleaseAt": "2026-04-10T10:00:00Z",
+        "lastReleaseEvidenceId": "ev-pandas-rel",
+        "advisories": [],
+        "takeover": { "evidenceIds": [] },
+        "evidenceIds": ["ev-pandas-rel"]
+      },
+      {
+        "id": "pypi:urllib3@1.26.5",
+        "name": "urllib3",
+        "version": "1.26.5",
+        "ecosystem": "pypi",
+        "locked": true,
+        "depth": 2,
+        "lastReleaseAt": "2021-05-26T10:00:00Z",
+        "lastReleaseEvidenceId": "ev-urllib-rel",
+        "advisories": [
+          {
+            "id": "GHSA-34jh-p97f-mpxf",
+            "summary": "urllib3 Proxy-Authorization header not stripped on cross-origin redirects.",
+            "severity": "HIGH",
+            "fixedVersions": ["1.26.19"],
+            "evidenceId": "ev-urllib-osv"
+          }
+        ],
+        "takeover": { "evidenceIds": [] },
+        "evidenceIds": ["ev-urllib-rel", "ev-urllib-osv"]
+      },
+      {
+        "id": "pypi:pyyaml@5.3.1",
+        "name": "pyyaml",
+        "version": "5.3.1",
+        "ecosystem": "pypi",
+        "locked": true,
+        "depth": 1,
+        "lastReleaseAt": "2020-03-18T10:00:00Z",
+        "lastReleaseEvidenceId": "ev-yaml-rel",
+        "advisories": [
+          {
+            "id": "GHSA-8q59-q68h-6hv4",
+            "summary": "Arbitrary code execution in PyYAML full_load.",
+            "severity": "CRITICAL",
+            "fixedVersions": ["5.4"],
+            "evidenceId": "ev-yaml-osv"
+          }
+        ],
+        "takeover": { "evidenceIds": [] },
+        "evidenceIds": ["ev-yaml-rel", "ev-yaml-osv"]
+      },
+      {
+        "id": "pypi:requests@2.32.3",
+        "name": "requests",
+        "version": "2.32.3",
+        "ecosystem": "pypi",
+        "locked": true,
+        "depth": 1,
+        "lastReleaseAt": "2026-05-29T10:00:00Z",
+        "lastReleaseEvidenceId": "ev-req-rel",
+        "advisories": [],
+        "takeover": { "evidenceIds": [] },
+        "evidenceIds": ["ev-req-rel"]
+      }
+    ],
+    "edges": [
+      { "from": "root:ocean-etl", "to": "pypi:numpy@1.26.4" },
+      { "from": "root:ocean-etl", "to": "pypi:pandas@2.2.2" },
+      { "from": "root:ocean-etl", "to": "pypi:pyyaml@5.3.1" },
+      { "from": "root:ocean-etl", "to": "pypi:requests@2.32.3" },
+      { "from": "pypi:pandas@2.2.2", "to": "pypi:numpy@1.26.4" },
+      { "from": "pypi:requests@2.32.3", "to": "pypi:urllib3@1.26.5" }
+    ],
+    "evidence": {
+      "ev-py-root": { "id": "ev-py-root", "source": "snapshot", "url": "https://pypi.org", "field": "requirements.txt", "value": "ocean-etl", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-numpy-rel": { "id": "ev-numpy-rel", "source": "pypi", "url": "https://pypi.org/pypi/numpy/json", "field": "releases[1.26.4][0].upload_time_iso_8601", "value": "2026-02-05T10:00:00Z", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-pandas-rel": { "id": "ev-pandas-rel", "source": "pypi", "url": "https://pypi.org/pypi/pandas/json", "field": "releases[2.2.2][0].upload_time_iso_8601", "value": "2026-04-10T10:00:00Z", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-urllib-rel": { "id": "ev-urllib-rel", "source": "pypi", "url": "https://pypi.org/pypi/urllib3/json", "field": "releases[1.26.5][0].upload_time_iso_8601", "value": "2021-05-26T10:00:00Z", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-urllib-osv": { "id": "ev-urllib-osv", "source": "osv", "url": "https://osv.dev/vulnerability/GHSA-34jh-p97f-mpxf", "field": "vulns[0].id", "value": "GHSA-34jh-p97f-mpxf", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-yaml-rel": { "id": "ev-yaml-rel", "source": "pypi", "url": "https://pypi.org/pypi/pyyaml/json", "field": "releases[5.3.1][0].upload_time_iso_8601", "value": "2020-03-18T10:00:00Z", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-yaml-osv": { "id": "ev-yaml-osv", "source": "osv", "url": "https://osv.dev/vulnerability/GHSA-8q59-q68h-6hv4", "field": "vulns[0].id", "value": "GHSA-8q59-q68h-6hv4", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-req-rel": { "id": "ev-req-rel", "source": "pypi", "url": "https://pypi.org/pypi/requests/json", "field": "releases[2.32.3][0].upload_time_iso_8601", "value": "2026-05-29T10:00:00Z", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true }
+    }
+  }
+}

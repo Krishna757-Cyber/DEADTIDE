@@ -1,0 +1,93 @@
+{
+  "id": "sample-npm-legacy",
+  "label": "Sample 3: Legacy Build Tooling (npm)",
+  "description": "Older Gulp/Webpack toolchain showing deep ghost nets and named deprecation replacements.",
+  "capturedAt": "2026-11-20T10:00:00Z",
+  "ecosystem": "npm",
+  "manifestText": "{\n  \"name\": \"legacy-docs-site\",\n  \"version\": \"0.4.2\",\n  \"dependencies\": {\n    \"node-uuid\": \"^1.4.8\",\n    \"mkdirp\": \"^0.5.1\",\n    \"chalk\": \"^5.3.0\"\n  }\n}",
+  "graph": {
+    "rootId": "root:legacy-docs-site",
+    "ecosystem": "npm",
+    "capped": false,
+    "originalNodeCount": 4,
+    "capturedAt": "2026-11-20T10:00:00Z",
+    "isSnapshot": true,
+    "nodes": [
+      {
+        "id": "root:legacy-docs-site",
+        "name": "legacy-docs-site",
+        "version": "0.4.2",
+        "ecosystem": "root",
+        "isRoot": true,
+        "locked": true,
+        "depth": 0,
+        "advisories": [],
+        "takeover": { "evidenceIds": [] },
+        "evidenceIds": ["ev-leg-root"]
+      },
+      {
+        "id": "npm:node-uuid@1.4.8",
+        "name": "node-uuid",
+        "version": "1.4.8",
+        "ecosystem": "npm",
+        "locked": false,
+        "depth": 1,
+        "lastReleaseAt": "2017-03-01T00:00:00Z",
+        "lastReleaseEvidenceId": "ev-nuuid-rel",
+        "deprecated": true,
+        "deprecationMessage": "Use uuid module instead",
+        "deprecationEvidenceId": "ev-nuuid-dep",
+        "advisories": [],
+        "takeover": { "evidenceIds": [] },
+        "evidenceIds": ["ev-nuuid-rel", "ev-nuuid-dep"]
+      },
+      {
+        "id": "npm:mkdirp@0.5.1",
+        "name": "mkdirp",
+        "version": "0.5.1",
+        "ecosystem": "npm",
+        "locked": false,
+        "depth": 1,
+        "lastReleaseAt": "2015-05-14T00:00:00Z",
+        "lastReleaseEvidenceId": "ev-mkdirp-rel",
+        "advisories": [
+          {
+            "id": "GHSA-v62p-rq8g-8h59",
+            "summary": "Command injection in minimist dependency.",
+            "severity": "MODERATE",
+            "fixedVersions": ["1.0.4"],
+            "evidenceId": "ev-mkdirp-osv"
+          }
+        ],
+        "takeover": { "evidenceIds": [] },
+        "evidenceIds": ["ev-mkdirp-rel", "ev-mkdirp-osv"]
+      },
+      {
+        "id": "npm:chalk@5.3.0",
+        "name": "chalk",
+        "version": "5.3.0",
+        "ecosystem": "npm",
+        "locked": false,
+        "depth": 1,
+        "lastReleaseAt": "2026-07-01T00:00:00Z",
+        "lastReleaseEvidenceId": "ev-chalk-rel",
+        "advisories": [],
+        "takeover": { "evidenceIds": [] },
+        "evidenceIds": ["ev-chalk-rel"]
+      }
+    ],
+    "edges": [
+      { "from": "root:legacy-docs-site", "to": "npm:node-uuid@1.4.8" },
+      { "from": "root:legacy-docs-site", "to": "npm:mkdirp@0.5.1" },
+      { "from": "root:legacy-docs-site", "to": "npm:chalk@5.3.0" }
+    ],
+    "evidence": {
+      "ev-leg-root": { "id": "ev-leg-root", "source": "snapshot", "url": "https://npmjs.com", "field": "package.json", "value": "legacy-docs-site", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-nuuid-rel": { "id": "ev-nuuid-rel", "source": "npm", "url": "https://registry.npmjs.org/node-uuid", "field": "time[1.4.8]", "value": "2017-03-01T00:00:00Z", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-nuuid-dep": { "id": "ev-nuuid-dep", "source": "npm", "url": "https://registry.npmjs.org/node-uuid", "field": "versions[1.4.8].deprecated", "value": "Use uuid module instead", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-mkdirp-rel": { "id": "ev-mkdirp-rel", "source": "npm", "url": "https://registry.npmjs.org/mkdirp", "field": "time[0.5.1]", "value": "2015-05-14T00:00:00Z", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-mkdirp-osv": { "id": "ev-mkdirp-osv", "source": "osv", "url": "https://osv.dev/vulnerability/GHSA-v62p-rq8g-8h59", "field": "vulns[0].id", "value": "GHSA-v62p-rq8g-8h59", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-chalk-rel": { "id": "ev-chalk-rel", "source": "npm", "url": "https://registry.npmjs.org/chalk", "field": "time[5.3.0]", "value": "2026-07-01T00:00:00Z", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true }
+    }
+  }
+}

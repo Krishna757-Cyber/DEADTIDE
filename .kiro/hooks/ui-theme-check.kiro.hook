@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "UI & Theme Lint, Typecheck, and Contrast",
+  "description": "Runs lint, typecheck, and the contrast property test whenever src/ui/** or src/theme/** is saved.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/ui/**", "src/theme/**"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "pnpm lint && pnpm typecheck && pnpm vitest run tests/theme.prop.test.ts"
+  }
+}

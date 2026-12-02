@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Engine Property & Unit Tests",
+  "description": "Runs Vitest whenever a file in src/engine/** is saved.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/engine/**"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "pnpm vitest run tests/engine.prop.test.ts"
+  }
+}

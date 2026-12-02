@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Spec Change Log Sync",
+  "description": "Prompts updating the task summary in docs/KIRO_LOG.md when any spec changes.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [".kiro/specs/**"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A spec file in .kiro/specs/ was modified. Update the task summary in docs/KIRO_LOG.md to reflect the current spec status."
+  }
+}

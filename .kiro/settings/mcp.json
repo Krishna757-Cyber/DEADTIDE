@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "deps-osv": {
+      "command": "node",
+      "args": ["mcp/deps-osv/dist/index.js"],
+      "env": {},
+      "disabled": false,
+      "autoApprove": [
+        "get_package",
+        "get_dependencies",
+        "get_advisories",
+        "get_scorecard"
+      ]
+    }
+  }
+}

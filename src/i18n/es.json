@@ -1,0 +1,142 @@
+{
+  "nav": {
+    "landing": "Resumen",
+    "scan": "Escanear",
+    "explorer": "Explorador",
+    "passport": "Pasaporte",
+    "about": "Metodología",
+    "themeStudio": "Atmósfera",
+    "liteMode": "2D Ligero"
+  },
+  "landing": {
+    "beat0Title": "Tus dependencias están a la deriva.",
+    "beat0Sub": "Tu aplicación depende de cientos de paquetes. DEADTIDE te ayuda a ver qué ocurre bajo la superficie, identificar riesgos emergentes y entender qué hacer después.",
+    "ctaScan": "Escanear mis dependencias",
+    "ctaSample": "Explorar un proyecto de ejemplo",
+    "snapshotBadge": "Instantánea incluida capturada el {{date}}",
+    "beat1": "Tu aplicación depende de cientos de paquetes. La mayoría funcionan en silencio. Pero algunos pueden introducir riesgos que aún no has notado.",
+    "beat2": "Los paquetes abandonados no desaparecen. Permanecen en tu árbol de dependencias mucho después de que sus autores se retiren.",
+    "beat3": "Un paquete vulnerable puede afectar todo lo construido encima. Veamos hacia dónde conduce ese riesgo.",
+    "beat4": "Esto es lo que requiere atención, por qué importa y qué puedes hacer después.",
+    "beat7Title": "Devuelve el foco a tus dependencias.",
+    "footer": {
+      "license": "Licencia MIT",
+      "sources": "Fuentes de evidencia: deps.dev, OSV, OpenSSF Scorecard, npm, PyPI",
+      "kiro": "Construido con Kiro",
+      "disclaimer": "Señales, no pruebas."
+    }
+  },
+  "states": {
+    "Alive": "Activo",
+    "Fading": "Desvaneciendo",
+    "Ghost net": "Red fantasma",
+    "Haunted": "Vulnerable",
+    "Possessed": "Señalizado",
+    "Unknown": "Desconocido"
+  },
+  "scan": {
+    "title": "Escanear mis dependencias",
+    "subtitle": "Los manifiestos nunca salen de tu navegador. Solo se consultan nombres y versiones — cada recomendación incluye evidencia.",
+    "pasteLabel": "Pega package.json o requirements.txt",
+    "dropHint": "Suelta un archivo aquí o pégalo abajo para comenzar",
+    "lockfileLabel": "package-lock.json opcional",
+    "ecosystemDetected": "Ecosistema detectado: {{ecosystem}}",
+    "progress": "Resueltos {{done}} de {{total}} paquetes",
+    "readyNote": "Tu escaneo está listo.",
+    "samplesTitle": "Explorar un proyecto de ejemplo (instantáneas fechadas)",
+    "errorEmpty": "El manifiesto está vacío. Pega un package.json o requirements.txt.",
+    "rateLimited": "Limitado por el registro, reintentar en {{seconds}} segundos"
+  },
+  "explorer": {
+    "lenses": {
+      "Health": "Salud",
+      "Drift": "Deriva",
+      "Seabed": "Lecho marino",
+      "List": "Lista"
+    },
+    "depthGauge": {
+      "title": "Historial de lanzamientos",
+      "thisMonth": "Activo",
+      "oneYear": "1 año",
+      "threeYears": "3 años",
+      "fivePlusYears": "5+ años"
+    },
+    "searchPlaceholder": "Filtrar paquetes ( / )",
+    "cappedNotice": "Grafo limitado a 800 nodos (original: {{count}}).",
+    "staleNotice": "Datos de instantánea del {{date}} (más de 24 horas; no actual).",
+    "canvasSummary": "Ecosistema 3D interactivo de dependencias con {{count}} paquetes."
+  },
+  "autopsy": {
+    "title": "Ficha del paquete",
+    "mattersNote": "Por qué importa este paquete.",
+    "closerLook": "Veámoslo más de cerca.",
+    "worthInvestigating": "Encontramos algo que merece revisión.",
+    "riskScore": "Riesgo {{score}} / 100",
+    "resolvedNotLocked": "Resuelto, sin bloqueo",
+    "tabs": {
+      "evidence": "Evidencia",
+      "vulnerabilities": "Vulnerabilidades",
+      "signals": "Señales",
+      "blastRadius": "Impacto",
+      "resurrect": "Soluciones"
+    },
+    "originalAdvisory": "Aviso original (inglés)",
+    "signalsDisclaimer": "Son señales de advertencia de toma de control, no prueba de intención maliciosa.",
+    "showRiskFlow": "Mostrar hacia dónde fluye el riesgo",
+    "copyFix": "Copiar corrección",
+    "copied": "Copiado",
+    "suggestedLabel": "Sugerido",
+    "searchRegistry": "Buscar alternativas en el registro"
+  },
+  "passport": {
+    "title": "Pasaporte de Dependencias",
+    "subtitle": "No necesitas corregirlo todo a la vez. Cada recomendación viene con evidencia.",
+    "saveOffline": "Guardar Pasaporte sin conexión",
+    "savedOffline": "Guardado sin conexión ({{date}})",
+    "exportJson": "Exportar JSON",
+    "print": "Imprimir folleto",
+    "largeText": "Texto grande",
+    "sections": {
+      "doNow": "Hacer ahora",
+      "prepareNext": "Preparar después",
+      "avoid": "Evitar",
+      "notKnown": "Desconocido"
+    },
+    "stamps": {
+      "verified": "Verificado",
+      "suggested": "Sugerido",
+      "unknown": "Desconocido"
+    },
+    "action": {
+      "upgradeFixed": "Actualiza {{pkg}} a {{version}} para resolver {{count}} avisos conocidos.",
+      "reviewAdvisory": "Revisa {{count}} avisos en {{pkg}} ({{version}}); aún no hay versión corregida.",
+      "pinAndAudit": "Fija {{pkg}} en {{version}} y audita cambios recientes (señales, no pruebas).",
+      "replaceNamed": "Obsoleto: {{pkg}} indica {{replacement}} como reemplazo.",
+      "planMigration": "Planifica migrar desde {{pkg}} sin mantenimiento; busca alternativas activas.",
+      "monitorRelease": "Supervisa {{pkg}}; sin lanzamientos en 18 a 36 meses.",
+      "missingEvidence": "Falta evidencia para {{pkg}} ({{fields}}); tratado como Desconocido."
+    }
+  },
+  "themeStudio": {
+    "title": "Estudio de Atmósfera",
+    "baseMode": "Modo base",
+    "dark": "Oscuro",
+    "light": "Claro",
+    "waterColor": "Agua",
+    "glowColor": "Acento",
+    "alertColor": "Alerta",
+    "depthFog": "Niebla",
+    "lightRays": "Luz volumétrica",
+    "particles": "Partículas",
+    "motion": "Movimiento",
+    "presets": "Temas curados",
+    "reset": "Restablecer",
+    "copyLink": "Copiar enlace del tema"
+  },
+  "about": {
+    "title": "Cómo funciona DEADTIDE",
+    "scoringTitle": "Umbrales públicos de puntuación",
+    "sourcesTitle": "Fuentes de datos y límites",
+    "kiroTitle": "Cómo lo construyó Kiro"
+  }
+}

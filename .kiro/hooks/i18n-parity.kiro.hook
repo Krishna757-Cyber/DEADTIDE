@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "i18n Locale Parity Check",
+  "description": "Runs the locale-parity property test whenever a file in src/i18n/** is saved.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/i18n/**"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "pnpm vitest run tests/i18n.prop.test.ts"
+  }
+}

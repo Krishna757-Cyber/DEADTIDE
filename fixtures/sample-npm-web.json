@@ -1,0 +1,195 @@
+{
+  "id": "sample-npm-web",
+  "label": "Sample 1: Node Web Service (npm)",
+  "description": "Express-style web backend with a mix of healthy, fading, deprecated, and vulnerable packages.",
+  "capturedAt": "2026-11-20T10:00:00Z",
+  "ecosystem": "npm",
+  "manifestText": "{\n  \"name\": \"harbor-api\",\n  \"version\": \"1.4.0\",\n  \"dependencies\": {\n    \"react\": \"^18.3.1\",\n    \"lodash\": \"4.17.15\",\n    \"request\": \"^2.88.2\",\n    \"moment\": \"^2.29.4\",\n    \"event-stream\": \"3.3.4\",\n    \"zod\": \"^3.23.8\"\n  }\n}",
+  "graph": {
+    "rootId": "root:harbor-api",
+    "ecosystem": "npm",
+    "capped": false,
+    "originalNodeCount": 9,
+    "capturedAt": "2026-11-20T10:00:00Z",
+    "isSnapshot": true,
+    "nodes": [
+      {
+        "id": "root:harbor-api",
+        "name": "harbor-api",
+        "version": "1.4.0",
+        "ecosystem": "root",
+        "isRoot": true,
+        "locked": true,
+        "depth": 0,
+        "advisories": [],
+        "takeover": { "evidenceIds": [] },
+        "evidenceIds": ["ev-root"]
+      },
+      {
+        "id": "npm:react@18.3.1",
+        "name": "react",
+        "version": "18.3.1",
+        "ecosystem": "npm",
+        "locked": false,
+        "depth": 1,
+        "lastReleaseAt": "2026-06-12T12:00:00Z",
+        "lastReleaseEvidenceId": "ev-react-rel",
+        "advisories": [],
+        "takeover": { "singleMaintainer": false, "evidenceIds": ["ev-react-maint"] },
+        "scorecardScore": 8.2,
+        "scorecardEvidenceId": "ev-react-sc",
+        "evidenceIds": ["ev-react-rel", "ev-react-maint", "ev-react-sc"]
+      },
+      {
+        "id": "npm:zod@3.23.8",
+        "name": "zod",
+        "version": "3.23.8",
+        "ecosystem": "npm",
+        "locked": false,
+        "depth": 1,
+        "lastReleaseAt": "2026-08-01T09:00:00Z",
+        "lastReleaseEvidenceId": "ev-zod-rel",
+        "advisories": [],
+        "takeover": { "singleMaintainer": true, "evidenceIds": ["ev-zod-maint"] },
+        "scorecardScore": 7.4,
+        "evidenceIds": ["ev-zod-rel", "ev-zod-maint"]
+      },
+      {
+        "id": "npm:lodash@4.17.15",
+        "name": "lodash",
+        "version": "4.17.15",
+        "ecosystem": "npm",
+        "locked": true,
+        "depth": 1,
+        "lastReleaseAt": "2021-02-20T15:00:00Z",
+        "lastReleaseEvidenceId": "ev-lodash-rel",
+        "advisories": [
+          {
+            "id": "GHSA-jf85-cpcp-j695",
+            "summary": "Prototype Pollution in lodash prior to 4.17.21.",
+            "severity": "HIGH",
+            "fixedVersions": ["4.17.21"],
+            "evidenceId": "ev-lodash-osv"
+          }
+        ],
+        "takeover": { "evidenceIds": [] },
+        "evidenceIds": ["ev-lodash-rel", "ev-lodash-osv"]
+      },
+      {
+        "id": "npm:request@2.88.2",
+        "name": "request",
+        "version": "2.88.2",
+        "ecosystem": "npm",
+        "locked": false,
+        "depth": 1,
+        "lastReleaseAt": "2020-02-11T10:00:00Z",
+        "lastReleaseEvidenceId": "ev-request-rel",
+        "deprecated": true,
+        "deprecationMessage": "request has been deprecated, see https://github.com/request/request/issues/3142",
+        "deprecationEvidenceId": "ev-request-dep",
+        "advisories": [
+          {
+            "id": "GHSA-p8p7-x288-28g6",
+            "summary": "Server-Side Request Forgery in Request.",
+            "severity": "MODERATE",
+            "fixedVersions": [],
+            "evidenceId": "ev-request-osv"
+          }
+        ],
+        "takeover": { "evidenceIds": [] },
+        "evidenceIds": ["ev-request-rel", "ev-request-dep", "ev-request-osv"]
+      },
+      {
+        "id": "npm:moment@2.29.4",
+        "name": "moment",
+        "version": "2.29.4",
+        "ecosystem": "npm",
+        "locked": false,
+        "depth": 1,
+        "lastReleaseAt": "2024-05-10T10:00:00Z",
+        "lastReleaseEvidenceId": "ev-moment-rel",
+        "advisories": [],
+        "takeover": { "evidenceIds": [] },
+        "evidenceIds": ["ev-moment-rel"]
+      },
+      {
+        "id": "npm:event-stream@3.3.4",
+        "name": "event-stream",
+        "version": "3.3.4",
+        "ecosystem": "npm",
+        "locked": true,
+        "depth": 2,
+        "lastReleaseAt": "2018-11-26T00:00:00Z",
+        "lastReleaseEvidenceId": "ev-es-rel",
+        "advisories": [
+          {
+            "id": "GHSA-mh6f-8j2x-4483",
+            "summary": "Malicious code in flatmap-stream dependency of event-stream.",
+            "severity": "CRITICAL",
+            "fixedVersions": ["4.0.1"],
+            "evidenceId": "ev-es-osv"
+          }
+        ],
+        "takeover": {
+          "dormant24ThenRelease": true,
+          "publisherChanged": true,
+          "evidenceIds": ["ev-es-takeover"]
+        },
+        "evidenceIds": ["ev-es-rel", "ev-es-osv", "ev-es-takeover"]
+      },
+      {
+        "id": "npm:qs@6.5.2",
+        "name": "qs",
+        "version": "6.5.2",
+        "ecosystem": "npm",
+        "locked": true,
+        "depth": 2,
+        "lastReleaseAt": "2022-12-01T00:00:00Z",
+        "lastReleaseEvidenceId": "ev-qs-rel",
+        "advisories": [],
+        "takeover": { "evidenceIds": [] },
+        "evidenceIds": ["ev-qs-rel"]
+      },
+      {
+        "id": "npm:internal-helper@0.1.0",
+        "name": "internal-helper",
+        "version": "0.1.0",
+        "ecosystem": "npm",
+        "locked": false,
+        "depth": 2,
+        "lastReleaseAt": null,
+        "advisories": [],
+        "takeover": { "evidenceIds": [] },
+        "evidenceIds": []
+      }
+    ],
+    "edges": [
+      { "from": "root:harbor-api", "to": "npm:react@18.3.1" },
+      { "from": "root:harbor-api", "to": "npm:zod@3.23.8" },
+      { "from": "root:harbor-api", "to": "npm:lodash@4.17.15" },
+      { "from": "root:harbor-api", "to": "npm:request@2.88.2" },
+      { "from": "root:harbor-api", "to": "npm:moment@2.29.4" },
+      { "from": "npm:request@2.88.2", "to": "npm:qs@6.5.2" },
+      { "from": "npm:lodash@4.17.15", "to": "npm:event-stream@3.3.4" },
+      { "from": "npm:moment@2.29.4", "to": "npm:internal-helper@0.1.0" }
+    ],
+    "evidence": {
+      "ev-root": { "id": "ev-root", "source": "snapshot", "url": "https://deps.dev", "field": "manifest", "value": "harbor-api@1.4.0", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-react-rel": { "id": "ev-react-rel", "source": "npm", "url": "https://registry.npmjs.org/react", "field": "time[18.3.1]", "value": "2026-06-12T12:00:00Z", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-react-maint": { "id": "ev-react-maint", "source": "npm", "url": "https://registry.npmjs.org/react", "field": "maintainers.length", "value": 8, "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-react-sc": { "id": "ev-react-sc", "source": "scorecard", "url": "https://api.deps.dev/v3alpha/systems/npm/packages/react", "field": "scorecard.overallScore", "value": 8.2, "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-zod-rel": { "id": "ev-zod-rel", "source": "npm", "url": "https://registry.npmjs.org/zod", "field": "time[3.23.8]", "value": "2026-08-01T09:00:00Z", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-zod-maint": { "id": "ev-zod-maint", "source": "npm", "url": "https://registry.npmjs.org/zod", "field": "maintainers.length", "value": 1, "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-lodash-rel": { "id": "ev-lodash-rel", "source": "npm", "url": "https://registry.npmjs.org/lodash", "field": "time[4.17.15]", "value": "2021-02-20T15:00:00Z", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-lodash-osv": { "id": "ev-lodash-osv", "source": "osv", "url": "https://osv.dev/vulnerability/GHSA-jf85-cpcp-j695", "field": "vulns[0].id", "value": "GHSA-jf85-cpcp-j695", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-request-rel": { "id": "ev-request-rel", "source": "npm", "url": "https://registry.npmjs.org/request", "field": "time[2.88.2]", "value": "2020-02-11T10:00:00Z", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-request-dep": { "id": "ev-request-dep", "source": "npm", "url": "https://registry.npmjs.org/request", "field": "versions[2.88.2].deprecated", "value": "request has been deprecated", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-request-osv": { "id": "ev-request-osv", "source": "osv", "url": "https://osv.dev/vulnerability/GHSA-p8p7-x288-28g6", "field": "vulns[0].id", "value": "GHSA-p8p7-x288-28g6", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-moment-rel": { "id": "ev-moment-rel", "source": "npm", "url": "https://registry.npmjs.org/moment", "field": "time[2.29.4]", "value": "2024-05-10T10:00:00Z", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-es-rel": { "id": "ev-es-rel", "source": "npm", "url": "https://registry.npmjs.org/event-stream", "field": "time[3.3.4]", "value": "2018-11-26T00:00:00Z", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-es-osv": { "id": "ev-es-osv", "source": "osv", "url": "https://osv.dev/vulnerability/GHSA-mh6f-8j2x-4483", "field": "vulns[0].id", "value": "GHSA-mh6f-8j2x-4483", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-es-takeover": { "id": "ev-es-takeover", "source": "npm", "url": "https://registry.npmjs.org/event-stream", "field": "_npmUser / time gap", "value": "publisherChanged + dormant24ThenRelease", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true },
+      "ev-qs-rel": { "id": "ev-qs-rel", "source": "npm", "url": "https://registry.npmjs.org/qs", "field": "time[6.5.2]", "value": "2022-12-01T00:00:00Z", "fetchedAt": "2026-11-20T10:00:00Z", "snapshot": true }
+    }
+  }
+}

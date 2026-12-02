@@ -1,0 +1,142 @@
+{
+  "nav": {
+    "landing": "Overview",
+    "scan": "Scan",
+    "explorer": "Explorer",
+    "passport": "Passport",
+    "about": "Methodology",
+    "themeStudio": "Atmosphere",
+    "liteMode": "2D Lite"
+  },
+  "landing": {
+    "beat0Title": "Your dependencies are drifting.",
+    "beat0Sub": "Your application depends on hundreds of packages. DEADTIDE helps you see what's happening beneath the surface, identify emerging risks and understand what to do next.",
+    "ctaScan": "Scan my dependencies",
+    "ctaSample": "Explore a sample project",
+    "snapshotBadge": "Bundled snapshot captured {{date}}",
+    "beat1": "Your application relies on hundreds of packages. Most work quietly in the background. But a few may introduce risks you haven't noticed yet.",
+    "beat2": "Abandoned packages don't vanish. They stay inside your dependency tree long after maintainers move on.",
+    "beat3": "One vulnerable package can affect everything built on top of it. Let's find out where that risk leads.",
+    "beat4": "Here's what needs attention, why it matters, and what you can do next.",
+    "beat7Title": "Bring your dependencies back into focus.",
+    "footer": {
+      "license": "MIT License",
+      "sources": "Evidence sources: deps.dev, OSV, OpenSSF Scorecard, npm, PyPI",
+      "kiro": "Built with Kiro",
+      "disclaimer": "Signals, not proof."
+    }
+  },
+  "states": {
+    "Alive": "Alive",
+    "Fading": "Fading",
+    "Ghost net": "Ghost net",
+    "Haunted": "Haunted",
+    "Possessed": "Possessed",
+    "Unknown": "Unknown"
+  },
+  "scan": {
+    "title": "Scan my dependencies",
+    "subtitle": "Manifests never leave your browser. Only package names and versions are queried — every recommendation comes with evidence.",
+    "pasteLabel": "Paste package.json or requirements.txt",
+    "dropHint": "Drop a manifest file here or paste it below to begin",
+    "lockfileLabel": "Optional package-lock.json",
+    "ecosystemDetected": "Detected ecosystem: {{ecosystem}}",
+    "progress": "Resolved {{done}} of {{total}} packages",
+    "readyNote": "Your scan is ready.",
+    "samplesTitle": "Explore a sample project (dated snapshots)",
+    "errorEmpty": "Manifest input is empty. Paste a package.json or requirements.txt.",
+    "rateLimited": "Rate limited by upstream registry, retry in {{seconds}} seconds"
+  },
+  "explorer": {
+    "lenses": {
+      "Health": "Health",
+      "Drift": "Drift",
+      "Seabed": "Seabed",
+      "List": "List"
+    },
+    "depthGauge": {
+      "title": "Release timeline",
+      "thisMonth": "Active",
+      "oneYear": "1 year",
+      "threeYears": "3 years",
+      "fivePlusYears": "5+ years"
+    },
+    "searchPlaceholder": "Filter packages ( / )",
+    "cappedNotice": "Graph capped at 800 nodes (original: {{count}}).",
+    "staleNotice": "Snapshot data from {{date}} (older than 24 hours; not current).",
+    "canvasSummary": "Interactive 3D dependency ecosystem with {{count}} packages."
+  },
+  "autopsy": {
+    "title": "Package brief",
+    "mattersNote": "Here's why this package matters.",
+    "closerLook": "Let's take a closer look.",
+    "worthInvestigating": "We found something worth investigating.",
+    "riskScore": "Risk {{score}} / 100",
+    "resolvedNotLocked": "Resolved, not locked",
+    "tabs": {
+      "evidence": "Evidence",
+      "vulnerabilities": "Vulnerabilities",
+      "signals": "Signals",
+      "blastRadius": "Blast radius",
+      "resurrect": "Resurrect"
+    },
+    "originalAdvisory": "Original advisory (English)",
+    "signalsDisclaimer": "These are takeover warning signals, not proof of malicious intent.",
+    "showRiskFlow": "Show where the risk flows",
+    "copyFix": "Copy fix",
+    "copied": "Copied",
+    "suggestedLabel": "Suggested",
+    "searchRegistry": "Search registry for alternatives"
+  },
+  "passport": {
+    "title": "Dependency Passport",
+    "subtitle": "You don't need to fix everything at once. Every recommendation comes with evidence.",
+    "saveOffline": "Save Passport offline",
+    "savedOffline": "Saved offline ({{date}})",
+    "exportJson": "Export JSON",
+    "print": "Print booklet",
+    "largeText": "Large text",
+    "sections": {
+      "doNow": "Do now",
+      "prepareNext": "Prepare next",
+      "avoid": "Avoid",
+      "notKnown": "Not known"
+    },
+    "stamps": {
+      "verified": "Verified",
+      "suggested": "Suggested",
+      "unknown": "Unknown"
+    },
+    "action": {
+      "upgradeFixed": "Upgrade {{pkg}} to {{version}} to address {{count}} known advisories.",
+      "reviewAdvisory": "Review {{count}} advisories on {{pkg}} ({{version}}); no fixed version listed yet.",
+      "pinAndAudit": "Pin {{pkg}} at {{version}} and audit recent release changes (signals, not proof).",
+      "replaceNamed": "Deprecated: {{pkg}} names {{replacement}} as its replacement.",
+      "planMigration": "Plan migration away from unmaintained {{pkg}}; search registry for maintained alternatives.",
+      "monitorRelease": "Monitor {{pkg}}; no release in 18 to 36 months.",
+      "missingEvidence": "Evidence missing for {{pkg}} ({{fields}}); treated as Unknown."
+    }
+  },
+  "themeStudio": {
+    "title": "Atmosphere Studio",
+    "baseMode": "Base mode",
+    "dark": "Dark",
+    "light": "Light",
+    "waterColor": "Water",
+    "glowColor": "Accent",
+    "alertColor": "Alert",
+    "depthFog": "Depth fog",
+    "lightRays": "Volumetric light",
+    "particles": "Particles",
+    "motion": "Motion",
+    "presets": "Curated themes",
+    "reset": "Reset",
+    "copyLink": "Copy theme link"
+  },
+  "about": {
+    "title": "How DEADTIDE works",
+    "scoringTitle": "Transparent scoring thresholds",
+    "sourcesTitle": "Data sources & limits",
+    "kiroTitle": "How Kiro built this"
+  }
+}
