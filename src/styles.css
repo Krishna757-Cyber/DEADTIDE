@@ -372,6 +372,18 @@ button,
   text-transform: uppercase;
 }
 
+.lite-node-btn {
+  transition-property: transform, border-color, box-shadow;
+  transition-duration: 180ms, 180ms, 220ms;
+  transition-timing-function: ease-out, ease, ease;
+}
+
+@media (max-width: 1023px) {
+  .lite-constellation-stage {
+    display: none;
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;

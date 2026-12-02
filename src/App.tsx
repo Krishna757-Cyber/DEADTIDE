@@ -3,6 +3,7 @@ import { applyFontThemeToDocument, applyThemeToDocument } from './theme/tokens';
 import { useThemeStore } from './theme/useSceneTheme';
 import { TopBar } from './ui/TopBar';
 import { ThemeStudioDrawer } from './ui/ThemeStudioDrawer';
+import { LiteBackdrop } from './world/LiteBackdrop';
 import { Landing } from './routes/Landing';
 import { Scan } from './routes/Scan';
 import { Explorer } from './routes/Explorer';
@@ -17,6 +18,7 @@ export function App() {
   const [route, setRoute] = useState<string>(() => window.location.pathname || '/');
   const tokens = useThemeStore((s) => s.tokens);
   const fontTheme = useThemeStore((s) => s.fontTheme);
+  const liteMode = useThemeStore((s) => s.liteMode);
   const setCustomInput = useThemeStore((s) => s.setCustomInput);
 
   useEffect(() => {
@@ -55,9 +57,13 @@ export function App() {
 
   return (
     <>
-      <Suspense fallback={null}>
-        <WorldCanvas route={route} />
-      </Suspense>
+      {liteMode ? (
+        <LiteBackdrop route={route} />
+      ) : (
+        <Suspense fallback={null}>
+          <WorldCanvas route={route} />
+        </Suspense>
+      )}
 
       <TopBar route={route} navigate={navigate} />
       <ThemeStudioDrawer />
