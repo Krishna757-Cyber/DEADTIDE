@@ -28,8 +28,7 @@ import {
   GodRays,
   MarineSnowAndBubbles,
   OceanAtmosphereBackdrop,
-  SeabedNecropolis,
-  UnderwaterRuins
+  SeabedNecropolis
 } from './UnderwaterArchitecture';
 
 /**
@@ -370,8 +369,7 @@ function DependencyWorld({ route }: { route: string }) {
       <FrameMonitor />
       <OceanAtmosphereBackdrop />
       <OceanSurface />
-      <UnderwaterRuins tier={tier} />
-      <SeabedNecropolis y={-21.2} />
+      {!isLanding && <SeabedNecropolis y={-21.2} />}
       <GodRays />
       <MarineSnowAndBubbles />
 
